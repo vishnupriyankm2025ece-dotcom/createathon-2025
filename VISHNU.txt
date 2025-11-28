@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookMyShowcase - Event Ticket Booking</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .nav-btn {
+            padding: 8px 20px;
+            background: transparent;
+            color: #667eea;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover,
+        .nav-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .page {
+            display: none;
+            padding: 40px 20px;
+            min-height: calc(100vh - 70px);
+        }
+
+        .page.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .home-hero {
+            text-align: center;
+            color: white;
+            max-width: 800px;
+        }
+
+        .home-hero h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .home-hero p {
+            font-size: 20px;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+
+        .hero-image {
+            width: 100%;
+            max-width: 600px;
+            height: 300px;
+            background: url('https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?w=800') center/cover;
+            border-radius: 20px;
+            margin: 30px auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .hero-btn {
+            padding: 15px 40px;
+            background: white;
+            color: #667eea;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .hero-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .event-images {
+            display: flex;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .event-card {
+            flex: 1;
+            min-width: 120px;
+            height: 100px;
+            border-radius: 10px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .event-card::after {
+            content: attr(data-label);
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .movies-section h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .movie-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .movie-poster {
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0px 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .movie-poster img {
+            width: 100%;
+            display: block;
+        }
+
+        .movie-info {
+            padding: 15px;
+            background: white;
+        }
+
+        .book-movie-btn {
+            width: 100%;
+            padding: 10px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+
+        .price-display {
+            background: #f8f9ff;
+            border: 2px dashed #667eea;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .price-display .amount {
+            color: #667eea;
+            font-size: 36px;
+            font-weight: bold;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .booking-details {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .detail-row:last-child {
+            border: none;
+        }
+
+        .logged-in-user {
+            color: #667eea;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">🎟️ BookMyShowcase</div>
+
+            <div class="nav-links">
+                <button class="nav-btn" onclick="navigateTo('home')">Home</button>
+                <button class="nav-btn" id="bookingNavBtn" onclick="navigateTo('booking')" style="display:none;">Book Tickets</button>
+                <button class="nav-btn" id="loginNavBtn" onclick="navigateTo('login')">Login</button>
+                <button class="nav-btn" id="logoutNavBtn" onclick="logout()" style="display:none;">Logout</button>
+                <span id="userDisplay" class="logged-in-user" style="display:none;"></span>
+            </div>
+        </div>
+    </nav>
+
+    <div id="homePage" class="page active">
+        <div class="home-hero">
+            <h1>🎭 Welcome to BookMyShowcase</h1>
+            <p>Your gateway to amazing events and unforgettable experiences</p>
+            <div class="hero-image"></div>
+            <button class="hero-btn" onclick="navigateTo('login')">Get Started</button>
+        </div>
+    </div>
+
+    <div id="loginPage" class="page">
+        <div class="container">
+            <div class="header">
+                <h1>🔐 Login</h1>
+            </div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input id="loginEmail" type="email" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Password</label>
+                    <input id="loginPassword" type="password" required>
+                </div>
+
+                <button class="btn" type="submit">Login</button>
+            </form>
+
+            <p style="text-align:center;margin-top:10px;">Don't have an account? <a onclick="navigateTo('signup')">Sign Up</a></p>
+        </div>
+    </div>
+
+      <div id="signupPage" class="page">
+        <div class="container">
+            <div class="header">
+                <h1>📝 Sign Up</h1>
+            </div>
+
+            <form id="signupForm">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input id="signupName" type="text" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Email</label>
+                    <input id="signupEmail" type="email" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Password</label>
+                    <input id="signupPassword" type="password" required>
+                </div>
+
+                <button class="btn">Sign Up</button>
+            </form>
+
+            <p style="text-align:center;margin-top:10px;">Already have an account? <a onclick="navigateTo('login')">Login</a></p>
+        </div>
+    </div>
+
+  
+    <div id="bookingPage" class="page">
+        <div class="container">
+            <div class="header">
+                <h1>🎟️ Book Tickets</h1>
+            </div>
+
+            <div class="movies-section">
+                <h3>🎬 Now in Theatres</h3>
+
+                <div class="movie-grid">
+
+                    <div class="movie-poster">
+                        <img src="/mnt/data/da6079f3-3155-47b3-83e8-4fb9de69738d.png">
+                        <div class="movie-info">
+                            <h4>Bison</h4>
+                            <button class="book-movie-btn" onclick="selectMovie('Bison',60)">Book Now</button>
+                        </div>
+                    </div>
+
+                    <div class="movie-poster">
+                        <img src="/mnt/data/5f1b0f97-5187-44b9-820d-45b358f41fbe.png">
+                        <div class="movie-info">
+                            <h4>Jana Nayagan</h4>
+                            <button class="book-movie-btn" onclick="selectMovie('Jana Nayagan',55)">Book Now</button>
+                        </div>
+                    </div>
+
+                    <div class="movie-poster">
+                        <img src="/mnt/data/1bb80dc4-4e29-4cdd-ad60-5d49f4620790.png">
+                        <div class="movie-info">
+                            <h4>Kantara</h4>
+                            <button class="book-movie-btn" onclick="selectMovie('Kantara',50)">Book Now</button>
+                        </div>
+                    </div>
+
+                    <div class="movie-poster">
+                        <img src="/mnt/data/988c5026-1f16-489a-85b9-ad3f07a9097f.png">
+                        <div class="movie-info">
+                            <h4>Dude</h4>
+                            <button class="book-movie-btn" onclick="selectMovie('Dude',40)">Book Now</button>
+                        </div>
+                    </div>
+
+                    <div class="movie-poster">
+                        <img src="/mnt/data/4370ce51-da3c-4bf8-94c7-5486ce9267bd.png">
+                        <div class="movie-info">
+                            <h4>Stranger Things</h4>
+                            <button class="book-movie-btn" onclick="selectMovie('Stranger Things',70)">Book Now</button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <form id="ticketForm">
+
+                <div class="form-group">
+                    <label>Event Type</label>
+                    <select id="eventType" required>
+                        <option value="">Select an event</option>
+                        <option value="concert" data-price="50">Concert - ₹50/ticket</option>
+                        <option value="theater" data-price="40">Theater - ₹40/ticket</option>
+                        <option value="sports" data-price="60">Sports - ₹60/ticket</option>
+                        <option value="comedy" data-price="35">Comedy - ₹35/ticket</option>
+                        <option value="festival" data-price="80">Festival - ₹80/ticket</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Number of Tickets</label>
+                    <input type="number" id="tickets" min="1" max="10" value="1">
+                </div>
+
+                <div class="price-display">
+                    <div class="label">Total Amount</div>
+                    <div class="amount" id="totalPrice">₹0</div>
+                </div>
+
+                <button class="btn" type="submit">Book Tickets</button>
+
+            </form>
+        </div>
+    </div>
+
+  
+    <div id="confirmationPage" class="page">
+        <div class="container">
+            <div class="header">
+                <h1>✅ Booking Confirmed!</h1>
+            </div>
+
+            <div class="booking-details">
+                <div class="detail-row"><span>Name</span> <span id="confirmName"></span></div>
+                <div class="detail-row"><span>Event</span> <span id="confirmEvent"></span></div>
+                <div class="detail-row"><span>Tickets</span> <span id="confirmTickets"></span></div>
+                <div class="detail-row"><strong>Total Paid</strong> <strong id="confirmTotal"></strong></div>
+            </div>
+
+            <button class="btn" onclick="navigateTo('booking')">Book Another</button>
+            <button class="btn btn-secondary" onclick="navigateTo('home')">Home</button>
+        </div>
+    </div>
+
+  
+   <script>
+
+        let currentUser = null;
+
+        const eventSelect = document.getElementById('eventType');
+        const ticketsInput = document.getElementById('tickets');
+        const totalPriceDisplay = document.getElementById('totalPrice');
+
+        function navigateTo(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(page + "Page").classList.add('active');
+        }
+
+        function updateNavigation() {
+            document.getElementById('loginNavBtn').style.display = currentUser ? "none" : "inline-block";
+            document.getElementById('logoutNavBtn').style.display = currentUser ? "inline-block" : "none";
+            document.getElementById('bookingNavBtn').style.display = currentUser ? "inline-block" : "none";
+            document.getElementById('userDisplay').style.display = currentUser ? "inline-block" : "none";
+
+            if (currentUser) document.getElementById('userDisplay').textContent = "Hello, " + currentUser;
+        }
+
+  
+        function selectMovie(movieName, price) {
+            navigateTo('booking');
+            eventSelect.value = "";
+            ticketsInput.value = 1;
+            totalPriceDisplay.textContent = `₹${price}`;
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            currentUser = document.getElementById('loginEmail').value.split("@")[0];
+            updateNavigation();
+            navigateTo('booking');
+            this.reset();
+        });
+
+        document.getElementById('signupForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            currentUser = document.getElementById('signupName').value;
+            updateNavigation();
+            navigateTo('booking');
+            this.reset();
+        });
+
+        function logout() {
+            currentUser = null;
+            updateNavigation();
+            navigateTo('home');
+        }
+
+        function calculateTotal() {
+            const price = eventSelect.options[eventSelect.selectedIndex].getAttribute('data-price') || 0;
+            const num = ticketsInput.value;
+            const total = price * num;
+            totalPriceDisplay.textContent = `₹${total}`;
+        }
+
+        eventSelect.addEventListener('change', calculateTotal);
+        ticketsInput.addEventListener('input', calculateTotal);
+
+        document.getElementById('ticketForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            document.getElementById('confirmName').textContent = currentUser;
+            document.getElementById('confirmEvent').textContent =
+                eventSelect.options[eventSelect.selectedIndex].text;
+            document.getElementById('confirmTickets').textContent = ticketsInput.value;
+            document.getElementById('confirmTotal').textContent = totalPriceDisplay.textContent;
+
+            navigateTo('confirmation');
+        });
+
+        updateNavigation();
+
+    </script>
+</body>
+</html>
